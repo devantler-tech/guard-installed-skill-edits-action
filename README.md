@@ -77,12 +77,12 @@ when choosing a newer version.
 | Input | Purpose | Required | Default |
 | --- | --- | --- | --- |
 | `skill-root` | Repository-relative directory that holds the installed skills. Use `.` when skills sit at the repository root. | no | `.agents/skills` |
-| `sync-actor` | Exact GitHub login of the account that opens skill-update pull requests. A GitHub App's login ends in `[bot]`. | no | `botantler-1[bot]` |
+| `sync-actor` | Exact GitHub logins of the accounts that open skill-update pull requests, separated by spaces (one login also works). A GitHub App's login ends in `[bot]`. | no | `botantler-1[bot] botantler-2[bot]` |
 | `sync-branch` | Exact head-branch name of the skill-update pull request | no | `deps/agent-skills-update` |
 
 Set `sync-actor` and `sync-branch` to your own updater's account and branch. The default branch is
 the one the [update-agent-skills](https://github.com/devantler-tech/update-agent-skills-action)
-example uses, and the default account is this organisation's own bot. The full interface is in
+example uses, and the default accounts are this organisation's two bots, either of which may open the pull request. The full interface is in
 [`action.yml`](action.yml).
 
 ## Results
