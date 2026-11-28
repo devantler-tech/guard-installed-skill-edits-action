@@ -8,7 +8,7 @@
 #   BASE_SHA, HEAD_SHA — required when SKILL_ROOT exists
 #   SKILL_ROOT — default .agents/skills
 #   PR_ACTOR, PR_HEAD_BRANCH — programmed-sync exemption (both required)
-#   SYNC_ACTOR — default botantler-1[bot]
+#   SYNC_ACTOR — space-separated exact logins, default "botantler-1[bot] botantler-2[bot]"
 #   SYNC_BRANCH — default deps/agent-skills-update
 #   CHANGED_PATHS — optional newline-delimited test seam (production uses git diff -z)
 set -euo pipefail
@@ -34,7 +34,9 @@ while :; do
     *) break ;;
   esac
 done
-SYNC_ACTOR="${SYNC_ACTOR:-botantler-1[bot]}"
+SYNC_ACTOR="${SYNC_ACTOR:-botantler-1[bot] botantler-2[bot]}"
+# read -a splits on spaces without pathname expansion: `[bot]` is a glob character class.
+read -r -a SYNC_ACTORS <<<"${SYNC_ACTOR}"
 SYNC_BRANCH="${SYNC_BRANCH:-deps/agent-skills-update}"
 
 # `.` (or an empty value after normalisation) means the skill directories live at the
@@ -127,7 +129,11 @@ if [ -z "${BASE_SHA:-}" ] || [ -z "${HEAD_SHA:-}" ]; then
   exit 2
 fi
 
-if [ "${PR_ACTOR:-}" = "${SYNC_ACTOR}" ] && [ "${PR_HEAD_BRANCH:-}" = "${SYNC_BRANCH}" ]; then
+sync_actor=false
+for actor in ${SYNC_ACTORS[@]+"${SYNC_ACTORS[@]}"}; do
+  [ "${PR_ACTOR:-}" = "${actor}" ] && sync_actor=true
+done
+if [ "${sync_actor}" = true ] && [ "${PR_HEAD_BRANCH:-}" = "${SYNC_BRANCH}" ]; then
   echo "guard-installed-skill-edits: programmed sync (${PR_ACTOR} on ${PR_HEAD_BRANCH}); exempt"
   exit 0
 fi

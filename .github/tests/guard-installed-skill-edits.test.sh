@@ -269,6 +269,29 @@ else
 fi
 pass "programmed-sync exemption needs actor AND branch"
 
+# The updater's broker token comes from either botantler App, so both are sync actors by default.
+both='botantler-1[bot] botantler-2[bot]'
+[ "$(yq -r '.inputs["sync-actor"].default' "${root}/action.yml")" = "${both}" ] ||
+  fail "action.yml must default sync-actor to both botantler Apps"
+# shellcheck disable=SC2016 # the guard's literal default line, not an expansion
+grep -qF 'SYNC_ACTOR="${SYNC_ACTOR:-botantler-1[bot] botantler-2[bot]}"' "${guard}" ||
+  fail "the guard must default SYNC_ACTOR to both botantler Apps"
+if ! PR_ACTOR="botantler-2[bot]" PR_HEAD_BRANCH="deps/agent-skills-update" SYNC_ACTOR="${both}" \
+  CHANGED_PATHS=".agents/skills/ways-of-working/SKILL.md"$'\n' run_guard; then
+  fail "botantler-2 on the sync branch should be exempt"
+fi
+for actor in "botantler-3[bot]" "botantler-1" "botantler-1[bot] botantler-2[bot]"; do
+  if PR_ACTOR="${actor}" PR_HEAD_BRANCH="deps/agent-skills-update" SYNC_ACTOR="${both}" \
+    CHANGED_PATHS=".agents/skills/ways-of-working/SKILL.md"$'\n' run_guard; then
+    fail "${actor} is not one of the sync actors and must be refused"
+  fi
+done
+if PR_ACTOR="botantler-2[bot]" PR_HEAD_BRANCH="deps/agent-skills-update" SYNC_ACTOR="botantler-1[bot]" \
+  CHANGED_PATHS=".agents/skills/ways-of-working/SKILL.md"$'\n' run_guard; then
+  fail "a single-login override must exempt only that login"
+fi
+pass "either botantler App is a sync actor; unlisted and look-alike logins are not"
+
 # 8. Retiring a skill WHOLESALE is allowed — it must exist at BASE (with provenance) and
 #    be ABSENT at HEAD. Storing nothing at BASE would exercise the new-skill path instead
 #    and pass without ever reaching the retirement branch.
