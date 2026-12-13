@@ -10,12 +10,16 @@
     "nonscalar",
     "pathspec",
     "pathspecs",
+    "releaserc",
     "shfmt",
     "zizmor"
   ],
   "overrides": [
     {
-      "filename": [".cspell.json", ".github/tests/guard-installed-skill-edits.test.sh"],
+      "filename": [
+        ".cspell.json",
+        ".github/tests/guard-installed-skill-edits.test.sh"
+      ],
       "words": [
         "anchorparent",
         "bracequote",

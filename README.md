@@ -11,14 +11,14 @@ For example, if `.agents/skills/ways-of-working/SKILL.md` was installed from
 `devantler-tech/agent-plugins`, a pull request editing that copy fails the check. Make the
 change in `devantler-tech/agent-plugins`, then update the installed skill.
 
-| Pull-request change | Result |
-| --- | --- |
-| Edit a skill installed from another repository | Check fails and names its source repository |
-| Move or delete a file inside an installed skill | Check fails |
-| Add a new skill | Check passes |
-| Edit a skill maintained locally | Check passes |
-| Remove an entire skill | Check passes |
-| Update skills through the configured updater | Check passes on the pull request when its account and branch match the configured inputs |
+| Pull-request change                             | Result                                                                                   |
+|-------------------------------------------------|------------------------------------------------------------------------------------------|
+| Edit a skill installed from another repository  | Check fails and names its source repository                                              |
+| Move or delete a file inside an installed skill | Check fails                                                                              |
+| Add a new skill                                 | Check passes                                                                             |
+| Edit a skill maintained locally                 | Check passes                                                                             |
+| Remove an entire skill                          | Check passes                                                                             |
+| Update skills through the configured updater    | Check passes on the pull request when its account and branch match the configured inputs |
 
 A skill counts as installed when its `SKILL.md` on the pull request's base branch names a source
 repository: a non-empty `github-repo` value directly under `metadata` in its front matter. A
@@ -74,11 +74,11 @@ when choosing a newer version.
 
 ## Inputs
 
-| Input | Purpose | Required | Default |
-| --- | --- | --- | --- |
-| `skill-root` | Repository-relative directory that holds the installed skills. Use `.` when skills sit at the repository root. | no | `.agents/skills` |
-| `sync-actor` | Exact GitHub logins of the accounts that open skill-update pull requests, separated by spaces (one login also works). A GitHub App's login ends in `[bot]`. | no | `botantler-1[bot] botantler-2[bot]` |
-| `sync-branch` | Exact head-branch name of the skill-update pull request | no | `deps/agent-skills-update` |
+| Input         | Purpose                                                                                                                                                     | Required | Default                             |
+|---------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------|----------|-------------------------------------|
+| `skill-root`  | Repository-relative directory that holds the installed skills. Use `.` when skills sit at the repository root.                                              | no       | `.agents/skills`                    |
+| `sync-actor`  | Exact GitHub logins of the accounts that open skill-update pull requests, separated by spaces (one login also works). A GitHub App's login ends in `[bot]`. | no       | `botantler-1[bot] botantler-2[bot]` |
+| `sync-branch` | Exact head-branch name of the skill-update pull request                                                                                                     | no       | `deps/agent-skills-update`          |
 
 Set `sync-actor` and `sync-branch` to your own updater's account and branch. The default branch is
 the one the [update-agent-skills](https://github.com/devantler-tech/update-agent-skills-action)
@@ -89,17 +89,17 @@ example uses, and the default accounts are this organisation's two bots, either 
 
 The action has no outputs. It reports through the check result and the job log:
 
-| Result | Log message | What to do |
-| --- | --- | --- |
-| Pass | none, `nothing to check`, or `programmed sync (...); exempt` | Nothing. |
-| Fail | `refused: <path> edits synced skill <skill> (upstream: <repo>)` | Make the change in `<repo>`, then update the installed skill. |
-| Fail | `UNKNOWN: commit <sha> is not present in this clone` or `could not determine changed paths` | Fetch full history in the checkout; see [Usage](#usage). |
-| Fail | `UNKNOWN: not inside a git work tree` | Add a checkout step before the action. |
-| Fail | `UNKNOWN: BASE_SHA and HEAD_SHA are required` | Run the workflow on `pull_request` and `merge_group` events only. |
-| Fail | `UNKNOWN: <path> at base carries a metadata mapping this guard cannot parse` | Check the runner's `yq` (see [Usage](#usage)). If the front matter of the named `SKILL.md` is invalid, repair it on the base branch as described below. |
-| Fail | `UNKNOWN: cannot read <path> at base` | Git could not read the file from the base commit. Check out full history without a partial-clone `filter`. |
-| Fail | `UNKNOWN: <path> exists at base but SKILL.md is missing` | Restore the skill's `SKILL.md` on the base branch as described below. |
-| Fail | `UNKNOWN: skill-root must be repository-relative` or `must not contain parent traversal` | Correct `skill-root`. |
+| Result | Log message                                                                                 | What to do                                                                                                                                              |
+|--------|---------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Pass   | none, `nothing to check`, or `programmed sync (...); exempt`                                | Nothing.                                                                                                                                                |
+| Fail   | `refused: <path> edits synced skill <skill> (upstream: <repo>)`                             | Make the change in `<repo>`, then update the installed skill.                                                                                           |
+| Fail   | `UNKNOWN: commit <sha> is not present in this clone` or `could not determine changed paths` | Fetch full history in the checkout; see [Usage](#usage).                                                                                                |
+| Fail   | `UNKNOWN: not inside a git work tree`                                                       | Add a checkout step before the action.                                                                                                                  |
+| Fail   | `UNKNOWN: BASE_SHA and HEAD_SHA are required`                                               | Run the workflow on `pull_request` and `merge_group` events only.                                                                                       |
+| Fail   | `UNKNOWN: <path> at base carries a metadata mapping this guard cannot parse`                | Check the runner's `yq` (see [Usage](#usage)). If the front matter of the named `SKILL.md` is invalid, repair it on the base branch as described below. |
+| Fail   | `UNKNOWN: cannot read <path> at base`                                                       | Git could not read the file from the base commit. Check out full history without a partial-clone `filter`.                                              |
+| Fail   | `UNKNOWN: <path> exists at base but SKILL.md is missing`                                    | Restore the skill's `SKILL.md` on the base branch as described below.                                                                                   |
+| Fail   | `UNKNOWN: skill-root must be repository-relative` or `must not contain parent traversal`    | Correct `skill-root`.                                                                                                                                   |
 
 `UNKNOWN` means the guard could not check the change. It fails then, and never passes a change
 it could not check.
