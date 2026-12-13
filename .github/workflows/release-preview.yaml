@@ -1,0 +1,13 @@
+name: Preview Release
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  release:
+    permissions:
+      id-token: write
+    uses: devantler-tech/.github/.github/workflows/create-release.yaml@f96d20e84e09561dca58d91bcaffdce0d813d009 # v26.6.0
+    with:
+      dry-run: true
+      disable-issue-side-effects: true
+      warn-missing-breaking-bang: true
