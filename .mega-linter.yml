@@ -1,0 +1,20 @@
+FLAVOR_SUGGESTIONS: false
+ERROR_ON_MISSING_EXEC_BIT: true
+FORMATTERS_DISABLE_ERRORS: false
+BASH_SHFMT_ARGUMENTS: [-i, "2", -ci]
+SPELL_CSPELL_ARGUMENTS: --no-show-suggestions
+
+# GitHub compiles the root self-reference in CI. actionlint 1.7.12 reports a missing ref for it.
+ACTION_ACTIONLINT_ARGUMENTS:
+  - -ignore
+  - '^specifying action "\$/" in invalid format because ref is missing\. available formats are "\{owner\}/\{repo\}@\{ref\}" or "\{owner\}/\{repo\}/\{path\}@\{ref\}"$'
+
+# zizmor 1.33.1 understands GitHub's self-reference syntax.
+ACTION_ZIZMOR_CLI_EXECUTABLE: [/tmp/guard-lint-zizmor/bin/zizmor]
+ACTION_ZIZMOR_PRE_COMMANDS:
+  - command: >-
+      uv pip install --no-deps --only-binary :all: --require-hashes
+      --target /tmp/guard-lint-zizmor -r .github/zizmor-requirements.txt
+    cwd: workspace
+    run_before_linters: true
+    continue_if_failed: false

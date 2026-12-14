@@ -34,20 +34,27 @@ jobs:
         run: bash .github/tests/guard-installed-skill-edits.test.sh
       - name: Verify release credentials
         run: bash .github/tests/test-release-credentials.sh
+      - name: Verify stale issue dispatch modes
+        run: bash .github/tests/test-stale-issues-dispatch.sh
       - name: "\U0001F9EA Invoke composite as a consumer would"
         uses: $/
+  lint:
+    uses: devantler-tech/.github/.github/workflows/validate-megalinter.yaml@96c7c95f64d7a7e9815a868c5397856ee54bfa07 # v26.12.0
+    permissions:
+      contents: read
   ci-required-checks:
     name: CI - Required Checks
     if: ${{ always() }}
     needs:
+      - lint
       # ── guard-installed-skill-edits (composite + hermetic suite) ─────────────
       - test-guard-installed-skill-edits
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}
     steps:
-      - name: Require every behavior check
+      - name: Require lint and behavior checks
         env:
           JOB_RESULTS: ${{ toJSON(needs) }}
         shell: bash
-        run: jq -e 'all(.[]; .result == "success")' <<< "$JOB_RESULTS"
+        run: jq -e 'has("lint") and all(.[]; .result == "success")' <<< "$JOB_RESULTS"

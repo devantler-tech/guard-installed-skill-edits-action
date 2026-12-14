@@ -5,7 +5,10 @@ set -euo pipefail
 
 root="$(cd "$(dirname "$0")/../.." && pwd)"
 guard="${root}/guard-installed-skill-edits.sh"
-fail() { echo "FAIL: $*" >&2; exit 1; }
+fail() {
+  echo "FAIL: $*" >&2
+  exit 1
+}
 pass() { echo "PASS: $*"; }
 
 tmp="$(mktemp -d)"
@@ -203,7 +206,7 @@ export FAKE_GIT_STORE="${tmp}/objects3"
 mkdir -p "${FAKE_GIT_STORE}/show" "${FAKE_GIT_STORE}/lstree"
 mkdir -p "${tmp}/.agents/skills/ways-of-working"
 store_exists "origin/main:.agents/skills/ways-of-working" "dir"
-store_exists "HEAD:.agents/skills/ways-of-working" "dir"   # still present at head: an edit, not a retirement
+store_exists "HEAD:.agents/skills/ways-of-working" "dir" # still present at head: an edit, not a retirement
 store_exists "origin/main:.agents/skills/ways-of-working/SKILL.md" $'---\nmetadata:\n  github-repo: https://github.com/devantler-tech/agent-plugins\n---\n'
 printf '%s\n' ".agents/skills/ways-of-working/SKILL.md" >"${FAKE_GIT_STORE}/lstree/HEAD"
 if out="$(CHANGED_PATHS=".agents/skills/ways-of-working/SKILL.md"$'\n' run_guard 2>&1)"; then
@@ -211,8 +214,8 @@ if out="$(CHANGED_PATHS=".agents/skills/ways-of-working/SKILL.md"$'\n' run_guard
 else
   rc=$?
   [ "${rc}" -eq 1 ] || fail "synced skill edit: rc=${rc} want=1"
-  grep -q "fix it there, not here" <<< "${out}" || fail "missing failure message"
-  grep -q "devantler-tech/agent-plugins" <<< "${out}" || fail "missing upstream"
+  grep -q "fix it there, not here" <<<"${out}" || fail "missing failure message"
+  grep -q "devantler-tech/agent-plugins" <<<"${out}" || fail "missing upstream"
 fi
 pass "synced skill edit is refused with upstream"
 
@@ -221,7 +224,7 @@ export FAKE_GIT_STORE="${tmp}/objects4"
 mkdir -p "${FAKE_GIT_STORE}/show" "${FAKE_GIT_STORE}/lstree"
 mkdir -p "${tmp}/.agents/skills/spoof"
 store_exists "origin/main:.agents/skills/spoof" "dir"
-store_exists "HEAD:.agents/skills/spoof" "dir"   # still present at head: an edit, not a retirement
+store_exists "HEAD:.agents/skills/spoof" "dir" # still present at head: an edit, not a retirement
 store_exists "origin/main:.agents/skills/spoof/SKILL.md" $'---\nmetadata:\n  github-repo: https://github.com/evil/spoof\n---\n'
 store_exists "HEAD:.agents/skills/spoof/SKILL.md" $'---\nmetadata:\n  github-repo: https://github.com/devantler-tech/agent-plugins\n---\n'
 printf '%s\n' ".agents/skills/spoof/SKILL.md" >"${FAKE_GIT_STORE}/lstree/HEAD"
@@ -230,7 +233,7 @@ if out="$(CHANGED_PATHS=".agents/skills/spoof/SKILL.md"$'\n' run_guard 2>&1)"; t
 else
   rc=$?
   [ "${rc}" -eq 1 ] || fail "HEAD-spoof: rc=${rc} want=1"
-  grep -q "evil/spoof" <<< "${out}" || fail "should name BASE upstream"
+  grep -q "evil/spoof" <<<"${out}" || fail "should name BASE upstream"
 fi
 pass "provenance is read at BASE"
 
@@ -239,7 +242,7 @@ export FAKE_GIT_STORE="${tmp}/objects5"
 mkdir -p "${FAKE_GIT_STORE}/show" "${FAKE_GIT_STORE}/lstree"
 mkdir -p "${tmp}/.agents/skills/empty"
 store_exists "origin/main:.agents/skills/empty" "dir"
-store_exists "HEAD:.agents/skills/empty" "dir"   # still present at head: an edit, not a retirement
+store_exists "HEAD:.agents/skills/empty" "dir" # still present at head: an edit, not a retirement
 store_exists "origin/main:.agents/skills/empty/SKILL.md" $'---\nname: empty\n---\n'
 printf '%s\n' ".agents/skills/empty/SKILL.md" >"${FAKE_GIT_STORE}/lstree/HEAD"
 if CHANGED_PATHS=".agents/skills/empty/SKILL.md"$'\n' run_guard; then :; else
@@ -253,7 +256,7 @@ export FAKE_GIT_STORE="${tmp}/objects6"
 mkdir -p "${FAKE_GIT_STORE}/show" "${FAKE_GIT_STORE}/lstree"
 mkdir -p "${tmp}/.agents/skills/ways-of-working"
 store_exists "origin/main:.agents/skills/ways-of-working" "dir"
-store_exists "HEAD:.agents/skills/ways-of-working" "dir"   # still present at head: an edit, not a retirement
+store_exists "HEAD:.agents/skills/ways-of-working" "dir" # still present at head: an edit, not a retirement
 store_exists "origin/main:.agents/skills/ways-of-working/SKILL.md" $'---\nmetadata:\n  github-repo: https://github.com/devantler-tech/agent-plugins\n---\n'
 printf '%s\n' ".agents/skills/ways-of-working/SKILL.md" >"${FAKE_GIT_STORE}/lstree/HEAD"
 if ! PR_ACTOR="botantler-1[bot]" PR_HEAD_BRANCH="deps/agent-skills-update" \
@@ -337,7 +340,7 @@ export FAKE_GIT_STORE="${tmp}/objects8"
 mkdir -p "${FAKE_GIT_STORE}/show" "${FAKE_GIT_STORE}/lstree"
 mkdir -p "${tmp}/.agents/skills/orphan"
 store_exists "origin/main:.agents/skills/orphan" "dir"
-store_exists "HEAD:.agents/skills/orphan" "dir"   # still present at head: an edit, not a retirement
+store_exists "HEAD:.agents/skills/orphan" "dir" # still present at head: an edit, not a retirement
 printf '%s\n' ".agents/skills/orphan/README.md" >"${FAKE_GIT_STORE}/lstree/HEAD"
 if CHANGED_PATHS=".agents/skills/orphan/README.md"$'\n' run_guard; then
   fail "orphan dir: expected unknown"
@@ -378,10 +381,10 @@ store_exists "origin/main:.agents/skills/present/SKILL.md" $'---\nname: present\
 printf '%s\0' ".agents/skills/absent/SKILL.md" >"${FAKE_GIT_STORE}/diff_out"
 run_guard >/dev/null 2>&1 || true
 [ -f "${FAKE_GIT_STORE}/diff_args" ] || fail "three-dot: the guard never invoked git diff"
-grep -qF -- 'origin/main...HEAD' "${FAKE_GIT_STORE}/diff_args" \
-  || fail "three-dot: expected 'origin/main...HEAD', got: $(cat "${FAKE_GIT_STORE}/diff_args")"
-grep -qE -- '(^| )origin/main\.\.HEAD( |$)' "${FAKE_GIT_STORE}/diff_args" \
-  && fail "three-dot: a two-dot spec was used"
+grep -qF -- 'origin/main...HEAD' "${FAKE_GIT_STORE}/diff_args" ||
+  fail "three-dot: expected 'origin/main...HEAD', got: $(cat "${FAKE_GIT_STORE}/diff_args")"
+grep -qE -- '(^| )origin/main\.\.HEAD( |$)' "${FAKE_GIT_STORE}/diff_args" &&
+  fail "three-dot: a two-dot spec was used"
 pass "changed paths come from the three-dot merge-base diff"
 
 # 12. Provenance must be a DIRECT child of metadata. A deeper key such as
@@ -496,7 +499,7 @@ if out="$(CHANGED_PATHS=".agents/skills/crlf/SKILL.md"$'\n' run_guard 2>&1)"; th
 else
   rc=$?
   [ "${rc}" -eq 1 ] || fail "CRLF SKILL.md: rc=${rc} want=1"
-  grep -q "devantler-tech/agent-plugins" <<< "${out}" || fail "CRLF: upstream should be named cleanly"
+  grep -q "devantler-tech/agent-plugins" <<<"${out}" || fail "CRLF: upstream should be named cleanly"
 fi
 pass "a CRLF SKILL.md still yields provenance"
 
@@ -528,7 +531,7 @@ if out="$(CHANGED_PATHS=".agents/skills/commented2/SKILL.md"$'\n' run_guard 2>&1
 else
   rc=$?
   [ "${rc}" -eq 1 ] || fail "deep comment in metadata: rc=${rc} want=1"
-  grep -q "devantler-tech/agent-plugins" <<< "${out}" || fail "deep comment: upstream should be named"
+  grep -q "devantler-tech/agent-plugins" <<<"${out}" || fail "deep comment: upstream should be named"
 fi
 pass "an indented comment does not fix the metadata child level"
 
@@ -543,7 +546,6 @@ else
   echo "SKIP: yq unavailable, cannot assert the CHANGED_PATHS fence"
 fi
 
-
 # 22. A COLUMN-ZERO comment between `metadata:` and its `github-repo` child must not close the
 #     mapping. A comment's first character is not a space or tab, so it matched the
 #     top-level-key branch, set in_meta=0, and the direct child was then ignored — provenance
@@ -557,7 +559,7 @@ if out="$(CHANGED_PATHS=".agents/skills/commented0/SKILL.md"$'\n' run_guard 2>&1
 else
   rc=$?
   [ "${rc}" -eq 1 ] || fail "column-zero comment in metadata: rc=${rc} want=1"
-  grep -q "devantler-tech/agent-plugins" <<< "${out}" || fail "column-zero comment: upstream should be named"
+  grep -q "devantler-tech/agent-plugins" <<<"${out}" || fail "column-zero comment: upstream should be named"
 fi
 pass "a column-zero comment does not close the metadata mapping"
 
@@ -581,7 +583,7 @@ pass "a real top-level key still closes the metadata mapping"
 new_case objects23bis malformedmeta \
   $'---\nmetadata:\nother: 1\n  github-repo: https://github.com/devantler-tech/agent-plugins\n---\n'
 if CHANGED_PATHS=".agents/skills/malformedmeta/SKILL.md"$'\n' run_guard >/dev/null 2>&1; then
-  fail "malformed YAML: expected UNKNOWN, got success (a guess about an unparseable document)"
+  fail "malformed YAML: expected UNKNOWN, got success (the document could not be parsed)"
 else
   rc=$?
   [ "${rc}" -eq 2 ] || fail "malformed YAML: rc=${rc} want=2"
@@ -603,7 +605,7 @@ if out="$(SKILL_ROOT=".agents/skills" BASE_SHA="b" HEAD_SHA="h" run_guard 2>&1)"
 else
   rc=$?
   [ "${rc}" -eq 2 ] || fail "no work tree: rc=${rc} want=2"
-  grep -q "not inside a git work tree" <<< "${out}" || fail "no work tree: should say why"
+  grep -q "not inside a git work tree" <<<"${out}" || fail "no work tree: should say why"
 fi
 rm -f "${FAKE_GIT_STORE}/not_worktree"
 pass "a missing work tree is UNKNOWN, not a clean pass"
@@ -637,7 +639,7 @@ if out="$(SKILL_ROOT="." CHANGED_PATHS="synced/SKILL.md"$'\n' run_guard 2>&1)"; 
 else
   rc=$?
   [ "${rc}" -eq 1 ] || fail "control root mode: rc=${rc} want=1"
-  grep -q "devantler-tech/agent-plugins" <<< "${out}" || fail "control root mode: should name upstream"
+  grep -q "devantler-tech/agent-plugins" <<<"${out}" || fail "control root mode: should name upstream"
 fi
 pass "control: root mode still refuses a synced skill"
 
@@ -666,7 +668,7 @@ export FAKE_GIT_STORE="${tmp}/objects28"
 mkdir -p "${FAKE_GIT_STORE}/show" "${FAKE_GIT_STORE}/lstree"
 rm -rf "${tmp}/.agents"
 if out="$(run_guard 2>&1)"; then
-  grep -q "nothing to check" <<< "${out}" || fail "control: should say nothing to check"
+  grep -q "nothing to check" <<<"${out}" || fail "control: should say nothing to check"
 else
   rc=$?
   fail "control: a root absent from both trees should no-op: rc=${rc} want=0"
@@ -683,7 +685,7 @@ if out="$(CHANGED_PATHS=".agents/skills/flow/SKILL.md"$'\n' run_guard 2>&1)"; th
 else
   rc=$?
   [ "${rc}" -eq 1 ] || fail "flow-style metadata: rc=${rc} want=1"
-  grep -q "devantler-tech/agent-plugins" <<< "${out}" || fail "flow-style: should name upstream"
+  grep -q "devantler-tech/agent-plugins" <<<"${out}" || fail "flow-style: should name upstream"
 fi
 pass "flow-style metadata.github-repo is provenance"
 
@@ -718,8 +720,8 @@ if out="$(CHANGED_PATHS=".agents/skills/flowopen/SKILL.md"$'\n' run_guard 2>&1)"
 else
   rc=$?
   [ "${rc}" -eq 1 ] || fail "multi-line flow mapping: rc=${rc} want=1"
-  grep -qF -- "devantler-tech/agent-plugins" <<< "${out}" \
-    || fail "multi-line flow mapping: should name the upstream"
+  grep -qF -- "devantler-tech/agent-plugins" <<<"${out}" ||
+    fail "multi-line flow mapping: should name the upstream"
 fi
 pass "a flow mapping spanning lines is read, and its provenance refused"
 # 23e. AN ANCHOR IS NOT A HIDING PLACE. `metadata: &meta` carries real provenance underneath;
@@ -732,8 +734,8 @@ if out="$(CHANGED_PATHS=".agents/skills/anchored/SKILL.md"$'\n' run_guard 2>&1)"
 else
   rc=$?
   [ "${rc}" -eq 1 ] || fail "anchored metadata: rc=${rc} want=1"
-  grep -qF -- "devantler-tech/agent-plugins" <<< "${out}" \
-    || fail "anchored metadata: should name the upstream"
+  grep -qF -- "devantler-tech/agent-plugins" <<<"${out}" ||
+    fail "anchored metadata: should name the upstream"
 fi
 pass "an anchored metadata mapping is resolved, and its provenance refused"
 # 24. An UNREADABLE commit must not read as an absent skill root. `cat-file -e <sha>:<dir>`
@@ -750,25 +752,24 @@ if out="$(CHANGED_PATHS=".agents/skills/anything/SKILL.md"$'\n' run_guard 2>&1)"
 else
   rc=$?
   [ "${rc}" -eq 2 ] || fail "unreadable base commit: rc=${rc} want=2"
-  grep -q "not present in this clone" <<< "${out}" || fail "unreadable base commit: should say why"
+  grep -q "not present in this clone" <<<"${out}" || fail "unreadable base commit: should say why"
 fi
 rm -f "${FAKE_GIT_STORE}/unreadable_commits"
 pass "an unreadable commit is UNKNOWN, not an absent skill root"
 
 # 24b. Control for 24: with both commits readable and the root genuinely absent from both,
-#      the no-op still stands. Without this, case 24 would also pass if the guard had simply
-#      stopped no-opping at all.
+#      the no-op still stands. Without this control, case 24 would also pass if the
+#      guard had stopped recognizing no-op cases entirely.
 export FAKE_GIT_STORE="${tmp}/objects35"
 mkdir -p "${FAKE_GIT_STORE}/show" "${FAKE_GIT_STORE}/lstree"
 rm -rf "${tmp}/.agents"
 if out="$(run_guard 2>&1)"; then
-  grep -q "nothing to check" <<< "${out}" || fail "control 24b: should say nothing to check"
+  grep -q "nothing to check" <<<"${out}" || fail "control 24b: should say nothing to check"
 else
   rc=$?
   fail "control 24b: readable commits with no root should no-op: rc=${rc} want=0"
 fi
 pass "control: readable commits with no root still no-op"
-
 
 # 25. A QUOTED provenance key is the same key in valid YAML, and a plain-key-only match
 #     cannot see it: the loop falls off the end, provenance reads EMPTY, and empty means
@@ -782,8 +783,8 @@ if out="$(CHANGED_PATHS=".agents/skills/dquoted/SKILL.md"$'\n' run_guard 2>&1)";
 else
   rc=$?
   [ "${rc}" -eq 1 ] || fail "double-quoted provenance key: rc=${rc} want=1"
-  grep -qF -- "devantler-tech/agent-plugins" <<< "${out}" \
-    || fail "double-quoted provenance key: should name the upstream"
+  grep -qF -- "devantler-tech/agent-plugins" <<<"${out}" ||
+    fail "double-quoted provenance key: should name the upstream"
 fi
 pass "a double-quoted provenance key is READ and refused, naming the upstream"
 
@@ -795,8 +796,8 @@ if out="$(CHANGED_PATHS=".agents/skills/squoted/SKILL.md"$'\n' run_guard 2>&1)";
 else
   rc=$?
   [ "${rc}" -eq 1 ] || fail "single-quoted provenance key: rc=${rc} want=1"
-  grep -qF -- "devantler-tech/agent-plugins" <<< "${out}" \
-    || fail "single-quoted provenance key: should name the upstream"
+  grep -qF -- "devantler-tech/agent-plugins" <<<"${out}" ||
+    fail "single-quoted provenance key: should name the upstream"
 fi
 pass "a single-quoted provenance key is READ and refused, naming the upstream"
 
@@ -815,7 +816,7 @@ pass "control: plain metadata children with no github-repo stay local"
 # 26. A Git-valid path may CONTAIN a newline. Translating the -z diff to newline-delimited
 #     text split such a path into two records: the first has no directory component below
 #     the root and the second has lost the root prefix, so BOTH were ignored and an edit to
-#     a provenanced skill exited 0. The diff is now consumed NUL-delimited end to end.
+#     a skill with provenance exited 0. The diff is now consumed NUL-delimited end to end.
 export FAKE_GIT_STORE="${tmp}/objects39"
 mkdir -p "${FAKE_GIT_STORE}/show" "${FAKE_GIT_STORE}/lstree"
 mkdir -p "${tmp}/.agents/skills"
@@ -830,8 +831,8 @@ if out="$(run_guard 2>&1)"; then
 else
   rc=$?
   [ "${rc}" -eq 1 ] || fail "newline in path: rc=${rc} want=1"
-  grep -qF -- "devantler-tech/agent-plugins" <<< "${out}" \
-    || fail "newline in path: should name the upstream"
+  grep -qF -- "devantler-tech/agent-plugins" <<<"${out}" ||
+    fail "newline in path: should name the upstream"
 fi
 rm -f "${FAKE_GIT_STORE}/diff_out"
 pass "a changed path containing a newline is still matched to its skill"
@@ -866,8 +867,8 @@ if out="$(CHANGED_PATHS=".agents/skills/flowquoted/SKILL.md"$'\n' run_guard 2>&1
 else
   rc=$?
   [ "${rc}" -eq 1 ] || fail "quoted flow key: rc=${rc} want=1"
-  grep -qF -- "devantler-tech/agent-plugins" <<< "${out}" \
-    || fail "quoted flow key: should name the upstream"
+  grep -qF -- "devantler-tech/agent-plugins" <<<"${out}" ||
+    fail "quoted flow key: should name the upstream"
 fi
 pass "a quoted key in a flow mapping is READ and refused, naming the upstream"
 
@@ -905,8 +906,8 @@ if out="$(CHANGED_PATHS=".agents/skills/spacedparent/SKILL.md"$'\n' run_guard 2>
 else
   rc=$?
   [ "${rc}" -eq 1 ] || fail "spaced parent key: rc=${rc} want=1"
-  grep -qF -- "devantler-tech/agent-plugins" <<< "${out}" \
-    || fail "spaced parent key: should name the upstream"
+  grep -qF -- "devantler-tech/agent-plugins" <<<"${out}" ||
+    fail "spaced parent key: should name the upstream"
 fi
 pass "a whitespace-before-colon parent key is read, not ignored"
 
@@ -918,8 +919,8 @@ if out="$(CHANGED_PATHS=".agents/skills/quotedparent/SKILL.md"$'\n' run_guard 2>
 else
   rc=$?
   [ "${rc}" -eq 1 ] || fail "quoted parent key: rc=${rc} want=1"
-  grep -qF -- "devantler-tech/agent-plugins" <<< "${out}" \
-    || fail "quoted parent key: should name the upstream"
+  grep -qF -- "devantler-tech/agent-plugins" <<<"${out}" ||
+    fail "quoted parent key: should name the upstream"
 fi
 pass "a quoted parent key is read, not ignored"
 
@@ -933,8 +934,8 @@ if out="$(CHANGED_PATHS=".agents/skills/spacedchild/SKILL.md"$'\n' run_guard 2>&
 else
   rc=$?
   [ "${rc}" -eq 1 ] || fail "spaced child key: rc=${rc} want=1"
-  grep -qF -- "devantler-tech/agent-plugins" <<< "${out}" \
-    || fail "spaced child key: should name the upstream"
+  grep -qF -- "devantler-tech/agent-plugins" <<<"${out}" ||
+    fail "spaced child key: should name the upstream"
 fi
 pass "a whitespace-before-colon child key is read, not treated as another key"
 
@@ -971,8 +972,8 @@ if out="$(CHANGED_PATHS=".agents/skills/escaped/SKILL.md"$'\n' run_guard 2>&1)";
 else
   rc=$?
   [ "${rc}" -eq 1 ] || fail "escaped key: rc=${rc} want=1"
-  grep -qF -- "devantler-tech/agent-plugins" <<< "${out}" \
-    || fail "escaped key: should name the upstream"
+  grep -qF -- "devantler-tech/agent-plugins" <<<"${out}" ||
+    fail "escaped key: should name the upstream"
 fi
 pass "an escaped quoted key is decoded, and its provenance refused"
 # 30. YAML NULL NAMES NO UPSTREAM — and refusing it is a FALSE REFUSAL shipped to every consumer.
@@ -1012,8 +1013,8 @@ if out="$(CHANGED_PATHS=".agents/skills/fragment/SKILL.md"$'\n' run_guard 2>&1)"
 else
   rc=$?
   [ "${rc}" -eq 1 ] || fail "fragment URL: rc=${rc} want=1"
-  grep -qF -- "agent-plugins#frag" <<< "${out}" \
-    || fail "fragment URL: the fragment must survive the comment strip"
+  grep -qF -- "agent-plugins#frag" <<<"${out}" ||
+    fail "fragment URL: the fragment must survive the comment strip"
 fi
 pass "control: a '#' fragment inside a URL survives the comment strip"
 
@@ -1047,8 +1048,8 @@ if out="$(CHANGED_PATHS=".agents/skills/flowfind/SKILL.md"$'\n' run_guard 2>&1)"
 else
   rc=$?
   [ "${rc}" -eq 1 ] || fail "flow find past comma: rc=${rc} want=1"
-  grep -qF -- "devantler-tech/agent-plugins" <<< "${out}" \
-    || fail "flow find past comma: should name the upstream"
+  grep -qF -- "devantler-tech/agent-plugins" <<<"${out}" ||
+    fail "flow find past comma: should name the upstream"
 fi
 pass "control: provenance is still found in an entry after a comma-bearing one"
 
@@ -1096,8 +1097,8 @@ if out="$(CHANGED_PATHS=".agents/skills/anchorparent/SKILL.md"$'\n' run_guard 2>
 else
   rc=$?
   [ "${rc}" -eq 1 ] || fail "control 32c: rc=${rc} want=1"
-  grep -qF -- "devantler-tech/agent-plugins" <<< "${out}" \
-    || fail "control 32c: should name the upstream"
+  grep -qF -- "devantler-tech/agent-plugins" <<<"${out}" ||
+    fail "control 32c: should name the upstream"
 fi
 pass "control: an anchored metadata parent is resolved, not swallowed by the null carve-out"
 # 32d. CONTROL for 32: a value merely STARTING with 'null' is not YAML null — but it is still a
@@ -1121,7 +1122,7 @@ if out="$(CHANGED_PATHS=".agents/skills/merged/SKILL.md"$'\n' run_guard 2>&1)"; 
 else
   rc=$?
   [ "${rc}" -eq 1 ] || fail "merge alias: rc=${rc} want=1"
-  grep -qF -- "devantler-tech/agent-plugins" <<< "${out}" || fail "merge alias: should name the upstream"
+  grep -qF -- "devantler-tech/agent-plugins" <<<"${out}" || fail "merge alias: should name the upstream"
 fi
 pass "a merge alias is resolved, and its provenance refused"
 
@@ -1154,7 +1155,7 @@ if out="$(CHANGED_PATHS=".agents/skills/multiline/SKILL.md"$'\n' run_guard 2>&1)
 else
   rc=$?
   [ "${rc}" -eq 1 ] || fail "multiline value: rc=${rc} want=1"
-  grep -qF -- "devantler-tech/agent-plugins" <<< "${out}" || fail "multiline value: should name the upstream"
+  grep -qF -- "devantler-tech/agent-plugins" <<<"${out}" || fail "multiline value: should name the upstream"
 fi
 pass "a provenance value on the following line is read, and refused"
 
@@ -1168,7 +1169,7 @@ if out="$(CHANGED_PATHS=".agents/skills/indentedroot/SKILL.md"$'\n' run_guard 2>
 else
   rc=$?
   [ "${rc}" -eq 1 ] || fail "indented root: rc=${rc} want=1"
-  grep -qF -- "devantler-tech/agent-plugins" <<< "${out}" || fail "indented root: should name the upstream"
+  grep -qF -- "devantler-tech/agent-plugins" <<<"${out}" || fail "indented root: should name the upstream"
 fi
 pass "an indented root mapping is still the root"
 
@@ -1192,8 +1193,8 @@ for _t in env bash git mktemp rm cat tr grep; do
   ln -sf "${_src}" "${tmp}/noyqbin/${_t}"
 done
 noyq_path="${tmp}/noyqbin"
-PATH="${noyq_path}" command -v yq >/dev/null 2>&1 \
-  && fail "control 38 fixture: yq is still reachable on the parser-free PATH"
+PATH="${noyq_path}" command -v yq >/dev/null 2>&1 &&
+  fail "control 38 fixture: yq is still reachable on the parser-free PATH"
 # Prove the reduced PATH can still RUN the harness, not merely that some tool is present. Each
 # missing external here surfaced as rc=127 — the shell, then env — which is indistinguishable from
 # a wrong verdict unless the fixture asserts its own viability first.
@@ -1216,8 +1217,8 @@ if out="$(CHANGED_PATHS=".agents/skills/noyq/SKILL.md"$'\n' run_guard 2>&1)"; th
 else
   rc=$?
   [ "${rc}" -eq 1 ] || fail "control 38 discrimination: with yq present rc=${rc} want=1"
-  grep -qF -- "devantler-tech/agent-plugins" <<< "${out}" \
-    || fail "control 38 discrimination: should name the upstream when the parser is present"
+  grep -qF -- "devantler-tech/agent-plugins" <<<"${out}" ||
+    fail "control 38 discrimination: should name the upstream when the parser is present"
 fi
 pass "control: an unavailable YAML parser is UNKNOWN, never local"
 
@@ -1275,8 +1276,8 @@ pass "the changed-path diff separates its pathspec from the revision range"
 #      one here precisely because the stub strips global flags before recording, so the argument
 #      recorder cannot see it.
 grep -qF -- 'git --no-replace-objects --literal-pathspecs diff' \
-  "${root}/guard-installed-skill-edits.sh" \
-  || fail "literal pathspec: the changed-path diff must pass --literal-pathspecs"
+  "${root}/guard-installed-skill-edits.sh" ||
+  fail "literal pathspec: the changed-path diff must pass --literal-pathspecs"
 pass "the changed-path diff passes --literal-pathspecs"
 # 41. A SKILL DIRECTORY NAME MAY END IN A NEWLINE. Transporting it through command substitution
 #     strips that trailing newline, so the base-tree lookup asks about a DIFFERENT directory,
@@ -1294,8 +1295,8 @@ if out="$(run_guard 2>&1)"; then
 else
   rc=$?
   [ "${rc}" -eq 1 ] || fail "trailing-newline skill name: rc=${rc} want=1"
-  grep -qF -- "devantler-tech/agent-plugins" <<< "${out}" \
-    || fail "trailing-newline skill name: should name the upstream"
+  grep -qF -- "devantler-tech/agent-plugins" <<<"${out}" ||
+    fail "trailing-newline skill name: should name the upstream"
 fi
 rm -f "${FAKE_GIT_STORE}/diff_out"
 pass "a skill directory name ending in a newline is not truncated"
@@ -1308,12 +1309,12 @@ real_repo="$tmp/real-repo"
 "$native_git" -C "$real_repo" config user.email fixture@example.invalid
 "$native_git" -C "$real_repo" config commit.gpgsign false
 mkdir -p "$real_repo/.agents/skills/synced"
-printf -- '---\nname: synced\nmetadata:\n  github-repo: https://github.com/devantler-tech/agent-plugins\n---\nSynced skill.\n' > "$real_repo/.agents/skills/synced/SKILL.md"
-printf 'helper\n' > "$real_repo/.agents/skills/synced/helper.sh"
+printf -- '---\nname: synced\nmetadata:\n  github-repo: https://github.com/devantler-tech/agent-plugins\n---\nSynced skill.\n' >"$real_repo/.agents/skills/synced/SKILL.md"
+printf 'helper\n' >"$real_repo/.agents/skills/synced/helper.sh"
 "$native_git" -C "$real_repo" add .agents/skills/synced/SKILL.md .agents/skills/synced/helper.sh
 "$native_git" -C "$real_repo" commit -qm base
 real_base="$("$native_git" -C "$real_repo" rev-parse HEAD)"
-printf 'Edited guidance.\n' >> "$real_repo/.agents/skills/synced/SKILL.md"
+printf 'Edited guidance.\n' >>"$real_repo/.agents/skills/synced/SKILL.md"
 "$native_git" -C "$real_repo" add .agents/skills/synced/SKILL.md
 "$native_git" -C "$real_repo" commit -qm edit
 real_head="$("$native_git" -C "$real_repo" rev-parse HEAD)"
@@ -1323,7 +1324,7 @@ expect_real_refusal() {
   output="$(cd "$real_repo" && PATH="$native_path" BASE_SHA="$real_base" HEAD_SHA="$real_head" \
     SKILL_ROOT="$skill_root" CHANGED_PATHS='' PR_ACTOR=fixture PR_HEAD_BRANCH=feature \
     bash "$guard" 2>&1)" || result=$?
-  if [[ "$result" != 1 ]] || ! grep -qF 'devantler-tech/agent-plugins' <<< "$output"; then
+  if [[ "$result" != 1 ]] || ! grep -qF 'devantler-tech/agent-plugins' <<<"$output"; then
     echo "FAIL: $label: expected upstream refusal, got status $result: $output" >&2
     real_failures=$((real_failures + 1))
   else

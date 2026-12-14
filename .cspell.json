@@ -1,0 +1,61 @@
+{
+  "language": "en,en-GB",
+  "version": "0.2",
+  "words": [
+    "argjson",
+    "botantler",
+    "devantler",
+    "gpgsign",
+    "metacharacters",
+    "mikefarah",
+    "nonscalar",
+    "pathspec",
+    "pathspecs",
+    "releaserc",
+    "shfmt",
+    "zizmor"
+  ],
+  "overrides": [
+    {
+      "filename": [
+        ".cspell.json",
+        ".github/tests/guard-installed-skill-edits.test.sh"
+      ],
+      "words": [
+        "anchorparent",
+        "bracequote",
+        "closedmeta",
+        "commentprov",
+        "dquoted",
+        "drepo",
+        "flowbadquote",
+        "flowempty",
+        "flowfind",
+        "flowlocal",
+        "flownested",
+        "flowopen",
+        "flowother",
+        "flowquote",
+        "flowquoted",
+        "flowseq",
+        "indentedroot",
+        "lstree",
+        "malformedmeta",
+        "noyq",
+        "noyqbin",
+        "nullparent",
+        "nullparentc",
+        "nullprov",
+        "plainlocal",
+        "quotedempty",
+        "quotednull",
+        "quotedparent",
+        "rootskill",
+        "spacedchild",
+        "spacedparent",
+        "squoted",
+        "toplevel"
+      ]
+    }
+  ]
+}
