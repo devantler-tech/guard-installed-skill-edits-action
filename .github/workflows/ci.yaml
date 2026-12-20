@@ -39,7 +39,7 @@ jobs:
       - name: "\U0001F9EA Invoke composite as a consumer would"
         uses: $/
   lint:
-    uses: devantler-tech/.github/.github/workflows/validate-megalinter.yaml@882e931c391d4f5df6b18950a10abade65b215c3 # v26.12.15
+    uses: devantler-tech/.github/.github/workflows/validate-megalinter.yaml@6be60517aa2b85d6172afd695a79e5c1c833401b # v26.18.0
     permissions:
       contents: read
   ci-required-checks:
