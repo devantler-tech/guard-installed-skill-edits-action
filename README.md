@@ -49,7 +49,7 @@ jobs:
           persist-credentials: false
 
       - name: Guard installed skill edits
-        uses: devantler-tech/guard-installed-skill-edits-action@0b57d72a07a7d2d1b4100b4a84985d03401e18ae # v1.0.2
+        uses: devantler-tech/guard-installed-skill-edits-action@02cc8ba9bc8505277ce17a17bc46d3c56d196cd2 # v1.1.1
 ```
 
 The job needs no secrets. Before you adapt it:
@@ -80,7 +80,8 @@ when choosing a newer version.
 | `sync-actor`  | Exact GitHub logins of the accounts that open skill-update pull requests, separated by spaces (one login also works). A GitHub App's login ends in `[bot]`. | no       | `botantler-1[bot] botantler-2[bot]` |
 | `sync-branch` | Exact head-branch name of the skill-update pull request                                                                                                     | no       | `deps/agent-skills-update`          |
 
-Set `sync-actor` and `sync-branch` to your own updater's account and branch. The default branch is
+Set `sync-actor` and `sync-branch` to your own updater's account and branch. When the updater opens
+its pull request with `GITHUB_TOKEN`, the account is `github-actions[bot]`. The default branch is
 the one the [update-agent-skills](https://github.com/devantler-tech/update-agent-skills-action)
 example uses, and the default accounts are this organisation's two bots, either of which may open the pull request. The full interface is in
 [`action.yml`](action.yml).
