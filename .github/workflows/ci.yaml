@@ -17,7 +17,7 @@ jobs:
       contents: read
     steps:
       - name: "\U0001F6E1️ Harden Runner"
-        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
           egress-policy: audit
       - name: ⬇️ Checkout
@@ -39,7 +39,7 @@ jobs:
       - name: "\U0001F9EA Invoke composite as a consumer would"
         uses: $/
   lint:
-    uses: devantler-tech/.github/.github/workflows/validate-megalinter.yaml@2b9c0ed7b7cf71bed1090b3902d317caed8524c0 # v28.3.2
+    uses: devantler-tech/.github/.github/workflows/validate-megalinter.yaml@415f812a739b049e05022e58c90e6fe3f5e9ca47 # v28.5.1
     permissions:
       contents: read
     with:

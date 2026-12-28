@@ -12,7 +12,7 @@ concurrency:
 jobs:
   triage:
     if: ${{ github.repository_owner == 'devantler-tech' }}
-    uses: devantler-tech/.github/.github/workflows/triage-stale-issues.yaml@a38a01cc3d3be590b00a02c86caf242ac9e6cdf8 # v26.21.17
+    uses: devantler-tech/.github/.github/workflows/triage-stale-issues.yaml@415f812a739b049e05022e58c90e6fe3f5e9ca47 # v28.5.1
     permissions:
       issues: write
       actions: write
